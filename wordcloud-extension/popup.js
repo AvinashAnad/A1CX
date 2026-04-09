@@ -193,7 +193,7 @@ function renderWordCloud(wordCounts, tabId) {
     const span = document.createElement('span');
     span.textContent = word;
     span.className = 'word';
-    span.title = \`Occurrences: \${count}. Click to find in page.\`;
+    span.title = `Occurrences: ${count}. Click to find in page.`;
     
     const sizeRange = 30; 
     let size = 12;
@@ -203,12 +203,12 @@ function renderWordCloud(wordCounts, tabId) {
         size = 20;
     }
     
-    span.style.fontSize = \`\${size}px\`;
+    span.style.fontSize = `${size}px`;
     span.style.lineHeight = '1.1';
     
     const hue = Math.floor(Math.random() * 360);
     const lightness = size > 24 ? '35%' : '50%';
-    span.style.color = \`hsl(\${hue}, 75%, \${lightness})\`;
+    span.style.color = `hsl(${hue}, 75%, ${lightness})`;
     span.style.fontWeight = size > 26 ? 'bold' : 'normal';
     
     span.addEventListener('click', () => {
