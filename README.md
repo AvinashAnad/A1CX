@@ -1,1 +1,36 @@
-# A1CX
+# Super Charged TLDR
+
+A powerful suite of browser reading tools built directly into a lightweight Chrome extension. Get quick summaries, estimate your reading time, analyze word clouds, and create a zen reading experience on any page without sending a single byte to an external server.
+
+## Features
+- **Extractive Summary (Real TL;DR):** Extracts the 3 most important sentences from the page based on keyword density scoring.
+- **Reading Time Estimator:** Automatically calculates roughly how many minutes it will take to read the page.
+- **Interactive Word Cloud:** Find out what the text is about instantly. Click any word to instantly jump to and highlight it on the page.
+- **Zen Mode:** A one-click toggle to remove ads, sidebars, and navigation, forcing the page into a clean, dark-mode reading style.
+- **Offline & Private:** All text processing (summarization, word counting, DOM manipulation) is done locally in your browser. No API keys needed. No data tracking.
+
+## How to Install
+1. Open Google Chrome.
+2. In the URL bar, go to `chrome://extensions/`.
+3. In the top right corner, turn on **"Developer mode"**.
+4. Click the **"Load unpacked"** button that appears in the top left.
+5. Select the `wordcloud-extension` directory.
+
+## How to Use
+1. Navigate to any article, blog post, or long text webpage.
+2. Click the extension icon in your Chrome toolbar.
+3. Observe the **Reading Time** at the top right of the popup.
+4. By default, you will see the **Word Cloud**. Click on any key term in the cloud, and Chrome will jump to where that word is used on the page.
+5. Click the **Summary** tab to read the AI-less extractive highlights of the article.
+6. Click **Toggle Zen Mode** to instantly convert the messy webpage into a dark-themed, distraction-free reading experience. Click it again to revert.
+
+## How to Maintain and Develop
+- `manifest.json`: Configuration for the extension. Uses Manifest V3. Requires `activeTab` and `scripting` permissions.
+- `popup.html`: The user interface of the extension. It controls the tabbed layout (Word Cloud vs Summary) and action buttons.
+- `popup.js`: Contains both the frontend UI logic and the injected execution logic.
+  - The functions `analyzePageText`, `toggleZenModeOnPage`, and `highlightWordOnPage` are written as self-contained functions that are specifically injected into the current active webpage's execution context.
+  - Due to this isolation, these injected functions cannot reference external variables or imports from `popup.js` outside of their scope unless passed as arguments.
+  - If making styling tweaks to Zen mode, modify the CSS template literal injected inside `toggleZenModeOnPage`.
+
+## License
+MIT
