@@ -53,52 +53,63 @@ function analyzePageText() {
   
   const stopWords = new Set(["a", "about", "above", "after", "again", "against", "all", "am", "an", "and", "any", "are", "aren't", "as", "at", "be", "because", "been", "before", "being", "below", "between", "both", "but", "by", "can't", "cannot", "could", "couldn't", "did", "didn't", "do", "does", "doesn't", "doing", "don't", "down", "during", "each", "few", "for", "from", "further", "had", "hadn't", "has", "hasn't", "have", "haven't", "having", "he", "he'd", "he'll", "he's", "her", "here", "here's", "hers", "herself", "him", "himself", "his", "how", "how's", "i", "i'd", "i'll", "i'm", "i've", "if", "in", "into", "is", "isn't", "it", "it's", "its", "itself", "let's", "me", "more", "most", "mustn't", "my", "myself", "no", "nor", "not", "of", "off", "on", "once", "only", "or", "other", "ought", "our", "ours", "ourselves", "out", "over", "own", "same", "shan't", "she", "she'd", "she'll", "she's", "should", "shouldn't", "so", "some", "such", "than", "that", "that's", "the", "their", "theirs", "them", "themselves", "then", "there", "there's", "these", "they", "they'd", "they'll", "they're", "they've", "this", "those", "through", "to", "too", "under", "until", "up", "very", "was", "wasn't", "we", "we'd", "we'll", "we're", "we've", "were", "weren't", "what", "what's", "when", "when's", "where", "where's", "which", "while", "who", "who's", "whom", "why", "why's", "with", "won't", "would", "wouldn't", "you", "you'd", "you'll", "you're", "you've", "your", "yours", "yourself", "yourselves"]);
   
-  const words = text.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
+  // Fast rough estimate for reading time
+  const roughWordsCount = text.split(/\\s+/).length;
+  
+  // Truncate to limit analysis cost on massive pages (e.g. Terms of Service or Books)
+  // 100k characters is enough for a strong summary and word cloud representation.
+  const limitedText = text.length > 100000 ? text.slice(0, 100000) : text;
+  
+  // string.split is MUCH faster than regex .match(/.../g) for large text blobs
+  const words = limitedText.toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
   const counts = {};
 
-  words.forEach(word => {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
     if (!stopWords.has(word)) {
       counts[word] = (counts[word] || 0) + 1;
     }
-  });
+  }
 
   const sortedCounts = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   const top60Words = sortedCounts.slice(0, 60);
 
   // 1. Reading Time Estimator
-  const readingTimeMins = Math.max(1, Math.ceil(words.length / 250));
+  const readingTimeMins = Math.max(1, Math.ceil(roughWordsCount / 250));
 
   // 2. Extractive Text Summarizer
-  const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
+  // Using split is significantly faster than backtracking regexes for sentences
+  const sentences = limitedText.split(/[.!?\\n]+/).map(s => s.trim()).filter(s => s.length > 20);
   const topKeywords = new Set(sortedCounts.slice(0, 20).map(w => w[0]));
   
-  const scoredSentences = sentences.map(sentence => {
-    const sentenceWords = sentence.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
+  const scoredSentences = sentences.map((sentence, originalIndex) => {
+    const sentenceWords = sentence.toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
     let score = 0;
-    sentenceWords.forEach(w => {
-      if (topKeywords.has(w)) score++;
-    });
-    if (sentenceWords.length > 5) {
+    
+    for (let i = 0; i < sentenceWords.length; i++) {
+        if (topKeywords.has(sentenceWords[i])) score++;
+    }
+    
+    if (sentenceWords.length > 5 && sentenceWords.length < 40) { // filter out overly long run-on sentences
       score = score / sentenceWords.length;
     } else {
       score = 0;
     }
-    return { text: sentence.trim(), score };
+    
+    return { text: sentence, score, index: originalIndex };
   });
 
   scoredSentences.sort((a, b) => b.score - a.score);
   const top3 = scoredSentences.slice(0, 3);
   
-  top3.forEach(item => {
-    item.index = sentences.indexOf(sentences.find(s => s.trim() === item.text));
-  });
+  // Re-sort chronologically based on their appearance on the page
   top3.sort((a, b) => a.index - b.index);
 
-  const summarySentences = top3.map(item => item.text);
+  const summarySentences = top3.map(item => item.text + ".");
 
   return {
     wordCounts: top60Words,
-    metrics: { readingTimeMins, totalWords: words.length },
+    metrics: { readingTimeMins, totalWords: roughWordsCount },
     summarySentences
   };
 }
