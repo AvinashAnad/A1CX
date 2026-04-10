@@ -205,11 +205,26 @@ function renderWordCloud(wordCounts, tabId) {
     
     span.style.fontSize = `${size}px`;
     span.style.lineHeight = '1.1';
+    const negativeWords = new Set(['crash', 'crisis', 'war', 'death', 'panic', 'destruction', 'tension', 'conflict', 'risk', 'instability', 'uncertainty', 'terrible', 'bad', 'worst', 'fail', 'scandal', 'attack', 'threat', 'devastating']);
+    const positiveWords = new Set(['good', 'great', 'success', 'happy', 'peace', 'deal', 'optimism', 'growth', 'win', 'positive', 'solution', 'hope', 'recovery', 'progress', 'ceasefire']);
     
-    const hue = Math.floor(Math.random() * 360);
-    const lightness = size > 24 ? '35%' : '50%';
-    span.style.color = `hsl(${hue}, 75%, ${lightness})`;
-    span.style.fontWeight = size > 26 ? 'bold' : 'normal';
+    let hue = Math.floor(Math.random() * 360);
+    let saturation = '75%';
+    let lightness = size > 24 ? '35%' : '50%';
+    
+    // Apply sentiment coloring
+    if (negativeWords.has(word)) {
+      hue = 0; // Red
+      saturation = '85%';
+      lightness = '45%';
+    } else if (positiveWords.has(word)) {
+      hue = 130; // Green
+      saturation = '70%';
+      lightness = '35%';
+    }
+
+    span.style.color = `hsl(${hue}, ${saturation}, ${lightness})`;
+    span.style.fontWeight = size > 26 || negativeWords.has(word) || positiveWords.has(word) ? 'bold' : 'normal';
     
     span.addEventListener('click', () => {
       chrome.scripting.executeScript({
