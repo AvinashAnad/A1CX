@@ -1,5 +1,7 @@
 # Super Charged TLDR
 
+![Filtering Negative News](./negative_news_filtering.png)
+
 A powerful suite of browser reading tools built directly into a lightweight Chrome extension. Get quick summaries, estimate your reading time, analyze word clouds, and create a zen reading experience on any page without sending a single byte to an external server.
 
 ## Features
@@ -31,6 +33,18 @@ A powerful suite of browser reading tools built directly into a lightweight Chro
   - The functions `analyzePageText`, `toggleZenModeOnPage`, and `highlightWordOnPage` are written as self-contained functions that are specifically injected into the current active webpage's execution context.
   - Due to this isolation, these injected functions cannot reference external variables or imports from `popup.js` outside of their scope unless passed as arguments.
   - If making styling tweaks to Zen mode, modify the CSS template literal injected inside `toggleZenModeOnPage`.
+
+## Guarding Against Negative News
+
+This extension serves as an essential tool for **protecting your mental well-being**. In an era dominated by doomscrolling, you can use the word cloud feature as a quick "vibe check" before committing your time to reading an article.
+
+### How it helps:
+1. When you open a news article, open the extension before reading.
+2. Quickly glance at the **Word Cloud**.
+3. If the most prominent words lean heavily toward terms like **crash, crisis, destruction, or panic**, you can instantly discern the negative tone of the article, without absorbing the toxic content.
+4. Skip the read if you choose. You save time, protect your mindset, and still vaguely know what the page was about!
+
+***
 
 ## License
 MIT
